@@ -60,7 +60,9 @@ public class CIDRValidator {
 
 			try (Scanner scanner = new Scanner(file)) {
 				while (scanner.hasNextLine()) {
-					String cidrEntry = scanner.nextLine();
+					String cidrEntry = scanner.nextLine().trim();
+					if (cidrEntry.isEmpty() || cidrEntry.startsWith("#"))
+						continue;
 					whitelists.add(cidrEntry);
 				}
 			}

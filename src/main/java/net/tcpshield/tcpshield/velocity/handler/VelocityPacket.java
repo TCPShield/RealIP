@@ -58,17 +58,23 @@ public class VelocityPacket implements PacketProvider {
 	private final InboundConnection inboundConnection;
 	private final String rawPayload;
 
-	public VelocityPacket(InboundConnection inboundConnection) {
+	/**
+	 * Gets the initial connection behind a login connection
+	 */
+	static InboundConnection unwrap(InboundConnection inboundConnection) {
 		// support new velocity connection type
 		if (inboundConnection.getClass() == LOGIN_INBOUND_CONNECTION_CLASS) {
 			try {
-				inboundConnection = (InboundConnection) LOGIN_INBOUND_CONNECTION_DELEGATE_FIELD.get(inboundConnection);
+				return (InboundConnection) LOGIN_INBOUND_CONNECTION_DELEGATE_FIELD.get(inboundConnection);
 			} catch (IllegalAccessException e) {
-				e.printStackTrace();
+				throw new PacketManipulationException(e);
 			}
 		}
+		return inboundConnection;
+	}
 
-		this.inboundConnection = inboundConnection;
+	public VelocityPacket(InboundConnection connection) {
+		this.inboundConnection = unwrap(connection);
 		try {
 			this.rawPayload = (String) HOSTNAME_FIELD.get(HANDSHAKE_FIELD.get(inboundConnection));
 		} catch (IllegalAccessException e) {
