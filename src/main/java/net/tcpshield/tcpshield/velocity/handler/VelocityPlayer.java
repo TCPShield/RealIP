@@ -20,6 +20,7 @@ public class VelocityPlayer implements PlayerProvider {
 	 * Reflection objects needed for manipulation
 	 */
 	private static final Class<?> INITIAL_INBOUND_CONNECTION_CLASS;
+	private static final Class<?> LEGACY_INBOUND_CONNECTION_CLASS;
 	private static final Field MINECRAFT_CONNECTION_FIELD;
 	private static final Field LEGACY_MINECRAFT_CONNECTION_FIELD;
 	private static final Field REMOTE_ADDRESS_FIELD;
@@ -34,7 +35,8 @@ public class VelocityPlayer implements PlayerProvider {
 		try {
 			INITIAL_INBOUND_CONNECTION_CLASS = Class.forName("com.velocitypowered.proxy.connection.client.InitialInboundConnection");
 			MINECRAFT_CONNECTION_FIELD = ReflectionUtil.getPrivateField(INITIAL_INBOUND_CONNECTION_CLASS, "connection");
-			LEGACY_MINECRAFT_CONNECTION_FIELD = ReflectionUtil.getPrivateField(Class.forName("com.velocitypowered.proxy.connection.client.HandshakeSessionHandler$LegacyInboundConnection"), "connection");
+			LEGACY_INBOUND_CONNECTION_CLASS = Class.forName("com.velocitypowered.proxy.connection.client.HandshakeSessionHandler$LegacyInboundConnection");
+			LEGACY_MINECRAFT_CONNECTION_FIELD = ReflectionUtil.getPrivateField(LEGACY_INBOUND_CONNECTION_CLASS, "connection");
 
 			Class<?> minecraftConnection = Class.forName("com.velocitypowered.proxy.connection.MinecraftConnection");
 			REMOTE_ADDRESS_FIELD = ReflectionUtil.getPrivateField(minecraftConnection, "remoteAddress");
@@ -50,6 +52,15 @@ public class VelocityPlayer implements PlayerProvider {
 		} catch (Exception e) {
 			// ignore for old versions of velocity
 		}
+	}
+
+
+	/**
+	 * Checks that the connection is one of Velocity's own network connections
+	 */
+	static boolean isSupported(InboundConnection connection) {
+		Class<?> type = connection.getClass();
+		return type == INITIAL_INBOUND_CONNECTION_CLASS || type == LOGIN_INBOUND_CONNECTION_CLASS || type == LEGACY_INBOUND_CONNECTION_CLASS;
 	}
 
 
